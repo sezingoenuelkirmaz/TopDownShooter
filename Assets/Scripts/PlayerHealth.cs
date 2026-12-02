@@ -108,14 +108,17 @@ public class PlayerHealth : MonoBehaviour
 
     private void UpdateHearts()
     {
-        if (hearts == null) return;
+        if (hearts == null)
+            return;
 
         for (int i = 0; i < hearts.Length; i++)
         {
-            if (i < currentHealth)
-                hearts[i].sprite = fullHeart;
-            else
-                hearts[i].sprite = emptyHeart;
+            Image heart = hearts[i];
+
+            if (heart == null)
+                continue;
+
+            heart.sprite = i < currentHealth ? fullHeart : emptyHeart;
         }
     }
 }

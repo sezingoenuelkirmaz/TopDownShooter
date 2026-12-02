@@ -7,8 +7,11 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] private GameObject tankEnemyPrefab;
 
     [SerializeField] private Transform player;
+    [SerializeField] private AStarPathfinding pathfinding;
     [SerializeField] private float spawnInterval = 3f;
     [SerializeField] private float spawnDistance = 7f;
+
+    private const int MaxSpawnAttempts = 12;
 
     private float timer;
 
@@ -33,13 +36,8 @@ public class EnemySpawner : MonoBehaviour
 
     private void SpawnEnemy()
     {
-        Vector2 direction = Random.insideUnitCircle.normalized;
-
-        if (direction == Vector2.zero)
-            direction = Vector2.right;
-
-        Vector3 position = player.position +
-            (Vector3)(direction * spawnDistance);
+        if (!TryGetSpawnPosition(out Vector3 position))
+            return;
 
         float chance = Random.value;
         GameObject selectedPrefab = enemyPrefab;
@@ -63,6 +61,33 @@ public class EnemySpawner : MonoBehaviour
         EnemyFollow follow = enemy.GetComponent<EnemyFollow>();
 
         if (follow != null)
+        {
             follow.SetPlayer(player);
+
+            if (pathfinding != null)
+                follow.SetPathfinding(pathfinding);
+        }
+    }
+
+    private bool TryGetSpawnPosition(out Vector3 position)
+    {
+        for (int attempt = 0; attempt < MaxSpawnAttempts; attempt++)
+        {
+            Vector2 direction = Random.insideUnitCircle.normalized;
+
+            if (direction == Vector2.zero)
+                direction = Vector2.right;
+
+            position = player.position + (Vector3)(direction * spawnDistance);
+
+            if (pathfinding == null ||
+                pathfinding.TryGetNextWaypoint(position, player.position, out _))
+            {
+                return true;
+            }
+        }
+
+        position = default;
+        return false;
     }
 }
