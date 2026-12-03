@@ -79,7 +79,7 @@ public class EnemyFollow : MonoBehaviour
         if (!hasWaypoint && Time.time >= nextPathAttempt)
         {
             hasWaypoint = pathfinding.TryGetNextWaypoint(
-                rb.position, playerPosition, out waypoint);
+                rb.position, playerPosition, out waypoint, drawPath: true);
 
             if (!hasWaypoint)
             {

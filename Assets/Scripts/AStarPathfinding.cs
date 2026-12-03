@@ -32,7 +32,8 @@ public class AStarPathfinding : MonoBehaviour
         dungeonSearchArea = searchArea;
     }
 
-    public bool TryGetNextWaypoint(Vector2 from, Vector2 destination, out Vector2 waypoint)
+    public bool TryGetNextWaypoint(
+        Vector2 from, Vector2 destination, out Vector2 waypoint, bool drawPath = false)
     {
         waypoint = from;
 
@@ -48,6 +49,17 @@ public class AStarPathfinding : MonoBehaviour
         if (path.Count == 0)
         {
             return false;
+        }
+
+        if (drawPath)
+        {
+            for (int i = 1; i < path.Count; i++)
+            {
+                Vector3 startCenter = walls.GetCellCenterWorld(path[i - 1]);
+                Vector3 endCenter = walls.GetCellCenterWorld(path[i]);
+
+                Debug.DrawLine(startCenter, endCenter, Color.yellow, 0.6f);
+            }
         }
 
         // Aynı hücredeyse doğrudan hedefe, aksi halde sıradaki hücrenin merkezine git.
