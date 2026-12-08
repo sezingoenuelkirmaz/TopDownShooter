@@ -1321,15 +1321,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DungeonGenerator
   width: 50
   height: 30
-  fillPercent: 45
+  fillPercent: 48
   seed: 0
   useRandomSeed: 1
+  smoothIterations: 5
   groundTilemap: {fileID: 634513254}
   wallTilemap: {fileID: 37135524}
   floorTile: {fileID: 11400000, guid: 8c9b25beba4d54b808fea965a8661e0b, type: 2}
   wallTile: {fileID: 11400000, guid: ff77ed52d0f9548418d924fd423b447e, type: 2}
   pathfinding: {fileID: 914841929}
-  player: {fileID: 794995097}
 --- !u!4 &574182343
 Transform:
   m_ObjectHideFlags: 0

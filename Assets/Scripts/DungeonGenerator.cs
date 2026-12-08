@@ -1,3 +1,4 @@
+using System.Data;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -8,6 +9,7 @@ public class DungeonGenerator : MonoBehaviour
     [SerializeField, Range(0, 100)] private int fillPercent = 45;
     [SerializeField] private int seed;
     [SerializeField] private bool useRandomSeed = true;
+    [SerializeField] private int smoothIterations = 5;
 
     [SerializeField] private Tilemap groundTilemap;
     [SerializeField] private Tilemap wallTilemap;
@@ -29,8 +31,14 @@ public class DungeonGenerator : MonoBehaviour
     void GenerateMap()
     {
         map = new int[width, height];
-        RandomFill();
-        DrawMap();
+        RandomFill();      // 1. step 
+
+        for (int i = 0; i < smoothIterations; i++)
+    {
+        SmoothMap();       // 2. step
+    }
+
+        DrawMap();         // 3. step
 
         // A* integration (Zeren): tell the pathfinding where the walls are
         if (pathfinding != null)
@@ -83,7 +91,7 @@ public class DungeonGenerator : MonoBehaviour
                 Vector3Int pos = new Vector3Int(x, y, 0);
 
                 // fill all with floor tiles first for a satisfactory appearance
-                
+
                 groundTilemap.SetTile(pos, floorTile);
 
                 if (map[x, y] == Wall)
@@ -93,6 +101,41 @@ public class DungeonGenerator : MonoBehaviour
             }
         }
     }
+
+    void SmoothMap()
+    {
+        int[,] newMap = new int[width , height];
+
+        for (int x = 0; x < width; x++)
+        {
+
+           for (int y = 0; y < height; y++)
+        
+        {
+            int walls = GetSurroundingWallCount(x, y); 
+            // check every position and count their wall neighbours
+
+            if (walls > 4)
+            {
+                newMap[x, y] = Wall;       // if greater then 4 make them a wall as well
+            }
+            else if (walls < 4)
+            {
+                newMap[x, y] = Floor;     // if smaller then 4 assign it to floor
+            
+            }
+            else
+            {
+                newMap[x, y] = map[x, y];  // if equal to 4, no changes
+            }
+        }
+
+    }
+        
+        map = newMap;
+
+    }
+    
 
     int GetSurroundingWallCount(int x, int y)
     {
