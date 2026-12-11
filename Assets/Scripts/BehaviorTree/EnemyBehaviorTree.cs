@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+[RequireComponent(typeof(EnemyFollow))]
 public class EnemyBehaviorTree : MonoBehaviour
 {
     [SerializeField] private Transform player;
@@ -10,9 +11,12 @@ public class EnemyBehaviorTree : MonoBehaviour
     [SerializeField] private string currentBehavior;
 
     private BTNode root;
+    private EnemyFollow enemyFollow;
 
     private void Start()
     {
+        enemyFollow = GetComponent<EnemyFollow>();
+
         root = new Selector(new List<BTNode>
         {
             new Sequence(new List<BTNode>
@@ -31,10 +35,13 @@ public class EnemyBehaviorTree : MonoBehaviour
         });
     }
 
-    private void Update()
+    private void FixedUpdate()
     {
-        if (player == null)
+        if (player == null || !player.gameObject.activeInHierarchy)
+        {
+            enemyFollow.StopMovement();
             return;
+        }
 
         root.Evaluate();
     }
@@ -54,18 +61,24 @@ public class EnemyBehaviorTree : MonoBehaviour
     private NodeState Attack()
     {
         currentBehavior = "Attack";
+        enemyFollow.AttackPlayer();
+
         return NodeState.Running;
     }
 
     private NodeState Chase()
     {
         currentBehavior = "Chase";
+        enemyFollow.ChasePlayer();
+
         return NodeState.Running;
     }
 
     private NodeState Patrol()
     {
         currentBehavior = "Patrol";
+        enemyFollow.StopMovement();
+
         return NodeState.Running;
     }
 
@@ -73,4 +86,6 @@ public class EnemyBehaviorTree : MonoBehaviour
     {
         this.player = player;
     }
+
+    public string CurrentBehavior => currentBehavior;
 }

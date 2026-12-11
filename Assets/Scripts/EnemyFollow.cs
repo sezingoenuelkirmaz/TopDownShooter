@@ -15,6 +15,8 @@ public class EnemyFollow : MonoBehaviour
 
     private Rigidbody2D rb;
     private PlayerHealth playerHealth;
+    private EnemyBehaviorTree behaviorTree;
+
     private float nextAttackTime;
     private float nextPathAttempt;
     private Vector2 waypoint;
@@ -25,6 +27,8 @@ public class EnemyFollow : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         rb.gravityScale = 0f;
         rb.freezeRotation = true;
+
+        behaviorTree = GetComponent<EnemyBehaviorTree>();
     }
 
     private void Start()
@@ -32,15 +36,36 @@ public class EnemyFollow : MonoBehaviour
         if (player != null)
         {
             playerHealth = player.GetComponent<PlayerHealth>();
+
+            if (behaviorTree != null)
+            {
+                behaviorTree.SetPlayer(player);
+            }
         }
     }
 
     private void FixedUpdate()
     {
+        if (behaviorTree != null && behaviorTree.isActiveAndEnabled)
+        {
+            return;
+        }
+
         if (player == null || !player.gameObject.activeInHierarchy)
         {
-            hasWaypoint = false;
-            rb.linearVelocity = Vector2.zero;
+            StopMovement();
+            return;
+        }
+
+        ChasePlayer();
+        DealDamage();
+    }
+
+    public void ChasePlayer()
+    {
+        if (player == null || !player.gameObject.activeInHierarchy)
+        {
+            StopMovement();
             return;
         }
 
@@ -58,6 +83,22 @@ public class EnemyFollow : MonoBehaviour
         {
             FollowRoute(playerPosition, distance);
         }
+    }
+
+    public void AttackPlayer()
+    {
+        StopMovement();
+        DealDamage();
+    }
+
+    private void DealDamage()
+    {
+        if (player == null || !player.gameObject.activeInHierarchy)
+        {
+            return;
+        }
+
+        float distance = Vector2.Distance(rb.position, player.position);
 
         if (distance <= attackDistance &&
             Time.time >= nextAttackTime &&
@@ -68,10 +109,18 @@ public class EnemyFollow : MonoBehaviour
         }
     }
 
+    public void StopMovement()
+    {
+        rb.linearVelocity = Vector2.zero;
+        hasWaypoint = false;
+        nextPathAttempt = 0f;
+    }
+
     private void FollowRoute(Vector2 playerPosition, float distanceToPlayer)
     {
         if (hasWaypoint &&
-            (waypoint - rb.position).sqrMagnitude <= WaypointTolerance * WaypointTolerance)
+            (waypoint - rb.position).sqrMagnitude <=
+            WaypointTolerance * WaypointTolerance)
         {
             hasWaypoint = false;
         }
@@ -93,14 +142,15 @@ public class EnemyFollow : MonoBehaviour
             return;
         }
 
-        // Durma mesafesini hedefe giden son parçada uygula.
         Vector2 offset = waypoint - rb.position;
         float movementDistance = offset.magnitude;
 
-        if ((waypoint - playerPosition).sqrMagnitude <= WaypointTolerance * WaypointTolerance)
+        if ((waypoint - playerPosition).sqrMagnitude <=
+            WaypointTolerance * WaypointTolerance)
         {
             movementDistance = Mathf.Min(
-                movementDistance, Mathf.Max(0f, distanceToPlayer - stopDistance));
+                movementDistance,
+                Mathf.Max(0f, distanceToPlayer - stopDistance));
 
             if (movementDistance <= WaypointTolerance)
             {
@@ -111,21 +161,24 @@ public class EnemyFollow : MonoBehaviour
             }
         }
 
-        float step = Mathf.Min(speed * Time.fixedDeltaTime, movementDistance);
-        rb.linearVelocity = offset.normalized * (step / Time.fixedDeltaTime);
+        float step = Mathf.Min(
+            speed * Time.fixedDeltaTime,
+            movementDistance);
+
+        rb.linearVelocity =
+            offset.normalized * (step / Time.fixedDeltaTime);
     }
 
     public void SetPlayer(Transform newPlayer)
     {
         player = newPlayer;
+
         playerHealth = player != null
             ? player.GetComponent<PlayerHealth>()
             : null;
 
         hasWaypoint = false;
         nextPathAttempt = 0f;
-
-        EnemyBehaviorTree behaviorTree = GetComponent<EnemyBehaviorTree>();
 
         if (behaviorTree != null)
         {
