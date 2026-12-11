@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 6596630636622646474}
   - component: {fileID: 7516141855676089943}
   - component: {fileID: 652969662458474949}
+  - component: {fileID: 4661295119749046663}
   m_Layer: 0
   m_Name: Enemy
   m_TagString: Enemy
@@ -185,3 +186,19 @@ MonoBehaviour:
   stopDistance: 0.8
   attackDistance: 1.5
   attackInterval: 1
+--- !u!114 &4661295119749046663
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8834457427801262245}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e4bf208535408b41a374515e8f7da0d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyBehaviorTree
+  player: {fileID: 0}
+  attackRange: 1.5
+  detectionRange: 5
+  currentBehavior: 

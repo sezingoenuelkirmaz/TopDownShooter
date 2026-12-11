@@ -124,6 +124,13 @@ public class EnemyFollow : MonoBehaviour
 
         hasWaypoint = false;
         nextPathAttempt = 0f;
+
+        EnemyBehaviorTree behaviorTree = GetComponent<EnemyBehaviorTree>();
+
+        if (behaviorTree != null)
+        {
+            behaviorTree.SetPlayer(newPlayer);
+        }
     }
 
     public void SetPathfinding(AStarPathfinding newPathfinding)
